@@ -10,10 +10,14 @@
  * - Ctrl+G: Toggle grid/tabs view
  * - Ctrl+B: Toggle broadcast on current terminal
  * - Ctrl+1-9: Switch to terminal by number
+ * - Ctrl+= / Ctrl++ / Ctrl+- / Ctrl+0: Console font size zoom in / out / reset
  */
 
 import { useEffect, useCallback } from "react";
 import { useTerminals } from "../context/TerminalContext";
+import { useSettings } from "../context/SettingsContext";
+import { FONT_SIZE_DEFAULT } from "../settings/types";
+import { zoomActionForKey } from "../settings/zoom";
 
 interface KeyboardShortcutsOptions {
     onOpenConnectDialog?: () => void;
@@ -30,6 +34,7 @@ export function useKeyboardShortcuts(options: KeyboardShortcutsOptions = {}) {
         toggleBroadcast,
         toggleLayoutMode,
     } = useTerminals();
+    const { update, adjustFontSize } = useSettings();
 
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
         // Don't trigger shortcuts when typing in input fields (except terminal)
@@ -109,6 +114,18 @@ export function useKeyboardShortcuts(options: KeyboardShortcutsOptions = {}) {
             return;
         }
 
+        // Ctrl+= / Ctrl++ / Ctrl+- / Ctrl+0: Console font zoom
+        const zoom = zoomActionForKey(e);
+        if (zoom) {
+            e.preventDefault();
+            if (zoom === "reset") {
+                update({ terminal: { fontSize: FONT_SIZE_DEFAULT } });
+            } else {
+                adjustFontSize(zoom === "in" ? 1 : -1);
+            }
+            return;
+        }
+
         // Ctrl+1-9: Switch to terminal by number
         if (e.ctrlKey && !e.shiftKey && e.key >= "1" && e.key <= "9") {
             e.preventDefault();
@@ -118,7 +135,7 @@ export function useKeyboardShortcuts(options: KeyboardShortcutsOptions = {}) {
             }
             return;
         }
-    }, [sessions, activeSessionId, addSession, removeSession, setActiveSession, toggleBroadcast, toggleLayoutMode, options]);
+    }, [sessions, activeSessionId, addSession, removeSession, setActiveSession, toggleBroadcast, toggleLayoutMode, update, adjustFontSize, options]);
 
     useEffect(() => {
         window.addEventListener("keydown", handleKeyDown);
