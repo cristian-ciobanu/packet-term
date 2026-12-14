@@ -10,6 +10,7 @@
  * - Ctrl+G: Toggle grid/tabs view
  * - Ctrl+B: Toggle broadcast on current terminal
  * - Ctrl+1-9: Switch to terminal by number
+ * - Ctrl+,: Open/close preferences
  * - Ctrl+= / Ctrl++ / Ctrl+- / Ctrl+0: Console font size zoom in / out / reset
  */
 
@@ -34,7 +35,7 @@ export function useKeyboardShortcuts(options: KeyboardShortcutsOptions = {}) {
         toggleBroadcast,
         toggleLayoutMode,
     } = useTerminals();
-    const { update, adjustFontSize } = useSettings();
+    const { update, adjustFontSize, isPreferencesOpen, openPreferences, closePreferences } = useSettings();
 
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
         // Don't trigger shortcuts when typing in input fields (except terminal)
@@ -114,6 +115,13 @@ export function useKeyboardShortcuts(options: KeyboardShortcutsOptions = {}) {
             return;
         }
 
+        // Ctrl+,: Toggle preferences
+        if (e.ctrlKey && !e.shiftKey && e.key === ",") {
+            e.preventDefault();
+            if (isPreferencesOpen) closePreferences(); else openPreferences();
+            return;
+        }
+
         // Ctrl+= / Ctrl++ / Ctrl+- / Ctrl+0: Console font zoom
         const zoom = zoomActionForKey(e);
         if (zoom) {
@@ -135,7 +143,7 @@ export function useKeyboardShortcuts(options: KeyboardShortcutsOptions = {}) {
             }
             return;
         }
-    }, [sessions, activeSessionId, addSession, removeSession, setActiveSession, toggleBroadcast, toggleLayoutMode, update, adjustFontSize, options]);
+    }, [sessions, activeSessionId, addSession, removeSession, setActiveSession, toggleBroadcast, toggleLayoutMode, update, adjustFontSize, isPreferencesOpen, openPreferences, closePreferences, options]);
 
     useEffect(() => {
         window.addEventListener("keydown", handleKeyDown);

@@ -13,6 +13,7 @@ import { TerminalProvider } from "./context/TerminalContext";
 import { TerminalGrid } from "./components/TerminalGrid";
 import { BroadcastInput } from "./components/BroadcastInput";
 import { TitleBar } from "./components/TitleBar";
+import { PreferencesDialog } from "./components/PreferencesDialog";
 import "./App.css";
 
 /**
@@ -36,6 +37,8 @@ function App() {
           <footer className="app-footer">
             <BroadcastInput />
           </footer>
+
+          <PreferencesDialog />
         </div>
       </TerminalProvider>
     </SettingsProvider>
