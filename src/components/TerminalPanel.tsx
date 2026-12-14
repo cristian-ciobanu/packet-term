@@ -15,6 +15,8 @@ import { SearchAddon } from "@xterm/addon-search";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useTerminals } from "../context/TerminalContext";
+import { useSettings } from "../context/SettingsContext";
+import { zoomDeltaForWheel } from "../settings/zoom";
 import { TerminalSession, SshConnection } from "../types/terminal";
 import { highlightCiscoOutput } from "../utils/ciscoHighlight";
 import "@xterm/xterm/css/xterm.css";
@@ -64,6 +66,22 @@ export function getSearchAddon(sessionId: string): SearchAddon | undefined {
   return searchAddonMap.get(sessionId);
 }
 
+/**
+ * Apply a new font size to every existing terminal and re-fit it so the PTY
+ * rows/cols follow. Hidden terminals may fail to fit; they refit when activated.
+ */
+export function applyFontSizeToTerminals(sessions: TerminalSession[], fontSize: number): void {
+  for (const s of sessions) {
+    if (!s.terminal) continue;
+    s.terminal.options.fontSize = fontSize;
+    try {
+      fitAddonMap.get(s.id)?.fit();
+    } catch {
+      // Not visible right now; the isActive effect refits on activation.
+    }
+  }
+}
+
 interface TerminalPanelProps {
   session: TerminalSession;
   isActive: boolean;
@@ -102,7 +120,26 @@ export function TerminalPanel({ session, isActive }: TerminalPanelProps) {
   const fitAddonRef = useRef<FitAddon | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const { setTerminal, setSessionId, setConnectionState, reconnectSession } = useTerminals();
+  const { settings, adjustFontSize } = useSettings();
+  // Read through a ref so font size changes never re-run the init effect
+  const fontSizeRef = useRef(settings.terminal.fontSize);
+  fontSizeRef.current = settings.terminal.fontSize;
   const [isDisconnected, setIsDisconnected] = useState(false);
+
+  // Ctrl+wheel over the terminal zooms the font (native listener: React's is passive)
+  useEffect(() => {
+    const el = terminalRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = zoomDeltaForWheel(e.deltaY);
+      if (delta !== 0) adjustFontSize(delta);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    return () => el.removeEventListener("wheel", onWheel, { capture: true });
+  }, [adjustFontSize]);
 
   // Refit terminal when it becomes active (tab selected)
   useEffect(() => {
@@ -178,7 +215,7 @@ export function TerminalPanel({ session, isActive }: TerminalPanelProps) {
 
     const terminal = new Terminal({
       cursorBlink: true,
-      fontSize: 14,
+      fontSize: fontSizeRef.current,
       fontFamily: 'Consolas, "Ubuntu Mono", "DejaVu Sans Mono", "Liberation Mono", monospace',
       theme: TERMINAL_THEME,
       allowProposedApi: true,

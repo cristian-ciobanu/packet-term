@@ -2053,3 +2053,119 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
+
+/* ===== Preferences dialog ===== */
+.dialog-header .pref-close {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-sm);
+}
+
+.dialog-header .pref-close:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.pref-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pref-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pref-step-btn {
+  width: 28px;
+  height: 28px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.pref-step-btn:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+}
+
+.pref-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pref-slider {
+  width: 160px;
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.pref-value {
+  min-width: 48px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.pref-preview {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  color: var(--text-primary);
+  min-height: 72px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pref-preview-dim {
+  color: var(--text-secondary);
+}
+
+.pref-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-bottom: var(--space-lg);
+}
+
+.pref-reset {
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 13px;
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.pref-reset:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+}
+
+.pref-reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
