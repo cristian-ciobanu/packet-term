@@ -9,7 +9,8 @@
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useTerminals } from "../context/TerminalContext";
-import { TerminalPanel, getSearchAddon } from "./TerminalPanel";
+import { useSettings } from "../context/SettingsContext";
+import { TerminalPanel, getSearchAddon, applyFontSizeToTerminals } from "./TerminalPanel";
 import { ConnectDialog } from "./ConnectDialog";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
 import { useResizableGrid } from "../hooks/useResizableGrid";
@@ -205,6 +206,13 @@ export function TerminalGrid() {
         }
     }, [isSearchOpen]);
     useKeyboardShortcuts({ onOpenConnectDialog: openConnectDialog, onToggleSearch: toggleSearch });
+
+    // Push font size changes to every open terminal
+    const { settings } = useSettings();
+    const fontSize = settings.terminal.fontSize;
+    useEffect(() => {
+        applyFontSizeToTerminals(sessions, fontSize);
+    }, [fontSize]); // eslint-disable-line react-hooks/exhaustive-deps -- sessions is read fresh; only a size change should trigger
 
     // Filter sessions by active group
     const filteredSessions = useMemo(() => {

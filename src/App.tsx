@@ -8,6 +8,7 @@
  * @version 0.1.0
  */
 
+import { SettingsProvider } from "./context/SettingsContext";
 import { TerminalProvider } from "./context/TerminalContext";
 import { TerminalGrid } from "./components/TerminalGrid";
 import { BroadcastInput } from "./components/BroadcastInput";
@@ -23,19 +24,21 @@ import "./App.css";
  */
 function App() {
   return (
-    <TerminalProvider>
-      <div className="app">
-        <TitleBar />
+    <SettingsProvider>
+      <TerminalProvider>
+        <div className="app">
+          <TitleBar />
 
-        <main className="app-main">
-          <TerminalGrid />
-        </main>
+          <main className="app-main">
+            <TerminalGrid />
+          </main>
 
-        <footer className="app-footer">
-          <BroadcastInput />
-        </footer>
-      </div>
-    </TerminalProvider>
+          <footer className="app-footer">
+            <BroadcastInput />
+          </footer>
+        </div>
+      </TerminalProvider>
+    </SettingsProvider>
   );
 }
 
